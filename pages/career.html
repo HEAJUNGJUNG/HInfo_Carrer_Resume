@@ -274,6 +274,10 @@ body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg-page); colo
             <li>[고가용성 로드밸런싱] web/was 이중화 환경에서 특정 서버로 트래픽이 몰리는 현상을 nginx server.conf 튜닝으로 <strong>트래픽 균등 분산</strong> 실현</li>
             <li>[보안 라우팅 & 가용성 확보] 내부 대시보드 연동 시 차단된 필수 경로를 파악하여 화이트리스트(Location 블록) 재설정 및 외부 DRM 서버 연동 데몬(.service) 자동화로 보안 서비스 연속성 보장</li>
             <li>[세션 취약점 조치] 인증 쿠키(X-AUTH-TOKEN) HttpOnly/Secure 강제 적용으로 세션 하이재킹 원천 차단 및 파일 업로드 경로 Content-Disposition 헤더 강제 설정으로 브라우저 실행 취약점 조치</li>
+			<li>[보안 감사 로그 시스템 & DB I/O 최적화]사내 감사 및 사용자 행위 추적을 목표로, 데이터 변경이나 조회(Mapper 실행)가 일어나는 시점에 실시간으로 접속 기록을 수집하는 백엔드 기능 개발</li>
+			<li>[Spring AOP 기반 비침습적 가로채기] 기 구축된 비즈니스 로직에 영향(Side-effect)을 주지 않기 위해 Spring AOP를 도입, 매퍼 레이어 실행 시점에 유저 세션 정보를 동적으로 가로채는 비침습적(Non-invasive) 아키텍처 구현 (관심사의 분리 달성)</li>
+			<li>[인메모리 버퍼링 및 임계치 기반 벌크 저장] 실시간 DB I/O로 인한 서버 부하 및 커넥션 풀 고갈을 방지하기 위해, 수집된 로그를 동시성이 보장된 ConcurrentLinkedQueue에 임시 적재한 후, 설정한 임계치(Threshold) 도달 시에만 MyBatis <foreach>를 통해 벌크(Bulk) 인서트 되도록 설계</li>
+			<li>[스케줄러 기반 데이터 유실 방지]트래픽이 낮아 임계치를 채우지 못하고 사용자가 이탈하는 예외 케이스를 커버하기 위해, 30초 주기의 Spring Scheduler를 이중 백업 트리거로 가동하여 메모리에 남은 잔여 로그를 안전하게 상시 Flush 하도록 데이터 정합성 보장</li>
           </ul>
         </div>
 
