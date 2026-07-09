@@ -21,6 +21,27 @@
     "period": "2022.01 — 현재 (4년 6개월)",
     "description": "현대/기아 자동차 및 방산 도메인의 B2B 엔터프라이즈 시스템(포탈, 인트라넷, 데이터 파이프라인)의 End-to-End 개발 및 운영을 전담하고 있습니다. Java 21 및 Spring Boot 기반의 백엔드 비즈니스 로직 설계부터, Nginx 로드밸런싱 최적화, 대용량 Batch 처리, 그리고 모의해킹 대응을 통한 서버 사이드 인가(Authorization) 구조 개편 등 인프라와 보안 영역 전반을 주도합니다."
   },
+  "careerStatement": {
+    "title": "경력기술서",
+    "overview": "5년 이상의 엔터프라이즈급 백엔드 개발 경험으로 보안과 거버넌스를 최우선으로 하는 견고한 시스템을 설계하고 운영해왔습니다.",
+    "sections": [
+      {
+        "id": "1",
+        "title": "전문 분야",
+        "content": "• Zero Trust 기반 보안 아키텍처 설계\n• 멀티테넌트 시스템의 완벽한 데이터 격리\n• SSO 및 2-Layer 인가 제어 시스템\n• 대규모 데이터 처리 및 성능 최적화\n• Spring Boot 기반 엔터프라이즈 애플리케이션 개발"
+      },
+      {
+        "id": "2",
+        "title": "핵심 성과",
+        "content": "• 패킷 위변조 방어 시스템 구축으로 보안 위험 원천 차단\n• 대용량 데이터 쿼리 튜닝으로 응답 속도 80% 향상\n• 모의해킹 대응으로 서버 사이드 인가 아키텍처 개편 완료\n• 멀티테넌트 기반 동적 인가 시스템 구축으로 배포 없이 권한 통제 가능"
+      },
+      {
+        "id": "3",
+        "title": "기술 경험",
+        "content": "개발: Java 21, Spring Boot, Spring Security, MyBatis\n인프라: Nginx, Linux, Oracle, MySQL, PostgreSQL\n도구: Git, SonarQube, Black Duck, Jira"
+      }
+    ]
+  },
   "projects": [
     {
       "id": "1",

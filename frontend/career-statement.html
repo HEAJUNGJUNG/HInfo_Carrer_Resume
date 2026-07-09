@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>경력기술서 · 정혜정 · Backend Security Architect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Noto+Sans+KR:wght@300;400;500;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/vue@3.5.0/dist/vue.global.js"></script>
+  <style>
+    :root {
+      --bg-base: #050508;
+      --bg-surface: #0a0b10;
+      --bg-card: #12141d;
+      --border-sub: rgba(255, 255, 255, 0.08);
+      --text-main: #f0f2f8;
+      --text-muted: #9aa0b8;
+      --text-faint: #565d79;
+      --cyan-accent: #00f0ff;
+      --green-accent: #4fffb0;
+      --blue-accent: #3a7afe;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', sans-serif;
+      line-height: 1.7;
+    }
+
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: rgba(5, 5, 8, 0.95);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-sub);
+    }
+
+    .nav-logo { font-family: 'Fira Code'; font-size: 14px; color: var(--cyan-accent); font-weight: 500; cursor: pointer; }
+    .nav-links { display: flex; gap: 2.5rem; }
+    .nav-links a { font-family: 'Fira Code'; font-size: 13px; color: var(--text-muted); text-decoration: none; cursor: pointer; transition: color 0.3s; }
+    .nav-links a:hover { color: var(--cyan-accent); }
+
+    .container { max-width: 1000px; margin: 0 auto; padding: 100px 3rem 3rem; }
+    
+    h1 { font-family: 'Outfit'; font-size: 3rem; margin-bottom: 1rem; letter-spacing: -0.02em; }
+    h2 { font-family: 'Outfit'; font-size: 2rem; margin: 3rem 0 1.5rem; border-bottom: 2px solid var(--blue-accent); padding-bottom: 1rem; }
+    h3 { font-size: 1.3rem; margin: 2rem 0 1rem; color: var(--cyan-accent); }
+
+    .intro { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 2rem; line-height: 1.9; }
+
+    .section { background: var(--bg-surface); border: 1px solid var(--border-sub); border-radius: 12px; padding: 2rem; margin-bottom: 2rem; }
+    .section-title { font-family: 'Outfit'; font-size: 1.5rem; color: var(--green-accent); margin-bottom: 1rem; }
+    .section-content { color: var(--text-muted); line-height: 1.8; white-space: pre-wrap; }
+
+    .admin-panel {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-sub);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: 'Fira Code';
+      font-size: 12px;
+    }
+
+    .btn { padding: 0.75rem 1.5rem; background: var(--blue-accent); color: white; border: none; border-radius: 6px; cursor: pointer; font-family: 'Fira Code'; margin-top: 1rem; }
+    .btn:hover { background: #2a5aee; }
+
+    footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border-sub); color: var(--text-faint); font-family: 'Fira Code'; font-size: 12px; }
+
+    [v-cloak] { display: none; }
+
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .container { padding: 80px 1.5rem 2rem; }
+      h1 { font-size: 2rem; }
+      h2 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" v-cloak>
+    <nav>
+      <div class="nav-logo" @click="goHome">HJ.DEV</div>
+      <div class="nav-links">
+        <a href="/" style="text-decoration: none;">← 돌아가기</a>
+        <a href="#" @click.prevent="isEditing = !isEditing" style="color: #4fffb0;">{{ isEditing ? '닫기' : '✎ 편집' }}</a>
+      </div>
+    </nav>
+
+    <div class="container" v-if="!loading">
+      <h1>{{ careerStatement.title }}</h1>
+      <p class="intro">{{ careerStatement.overview }}</p>
+
+      <div v-if="!isEditing">
+        <div class="section" v-for="section in careerStatement.sections" :key="section.id">
+          <div class="section-title">{{ section.title }}</div>
+          <div class="section-content">{{ section.content }}</div>
+        </div>
+      </div>
+
+      <div v-else class="section">
+        <h2>📝 경력기술서 편집</h2>
+        
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; margin-bottom: 0.5rem; color: var(--cyan-accent); font-family: 'Fira Code'; font-size: 12px; text-transform: uppercase;">제목</label>
+          <input v-model="editData.title" type="text" style="width: 100%; padding: 0.75rem; background: var(--bg-base); border: 1px solid var(--border-sub); color: var(--text-main); border-radius: 6px;">
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; margin-bottom: 0.5rem; color: var(--cyan-accent); font-family: 'Fira Code'; font-size: 12px; text-transform: uppercase;">개요</label>
+          <textarea v-model="editData.overview" rows="3" style="width: 100%; padding: 0.75rem; background: var(--bg-base); border: 1px solid var(--border-sub); color: var(--text-main); border-radius: 6px; font-family: 'Noto Sans KR';"></textarea>
+        </div>
+
+        <div v-for="(section, idx) in editData.sections" :key="section.id" style="margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-sub);">
+          <div style="margin-bottom: 0.5rem;">
+            <label style="color: var(--cyan-accent); font-family: 'Fira Code'; font-size: 12px; text-transform: uppercase;">섹션 제목</label>
+            <input v-model="section.title" type="text" style="width: 100%; padding: 0.75rem; background: var(--bg-base); border: 1px solid var(--border-sub); color: var(--text-main); border-radius: 6px; margin-top: 0.25rem;">
+          </div>
+          <div>
+            <label style="color: var(--cyan-accent); font-family: 'Fira Code'; font-size: 12px; text-transform: uppercase;">내용</label>
+            <textarea v-model="section.content" rows="5" style="width: 100%; padding: 0.75rem; background: var(--bg-base); border: 1px solid var(--border-sub); color: var(--text-main); border-radius: 6px; margin-top: 0.25rem; font-family: 'Fira Code'; font-size: 12px;"></textarea>
+          </div>
+        </div>
+
+        <button @click="saveCareerStatement" class="btn" style="background: var(--green-accent); color: var(--bg-base);">✓ 저장</button>
+      </div>
+    </div>
+
+    <div v-else style="padding-top: 100px; text-align: center; color: #4fffb0; font-family: monospace;">
+      <h2>로딩 중...</h2>
+    </div>
+
+    <footer>
+      © 2026 H.J. Jeong · Backend Security Architect
+    </footer>
+  </div>
+
+  <script>
+    const { createApp, ref, reactive, onMounted } = Vue;
+
+    createApp({
+      setup() {
+        const loading = ref(true);
+        const isEditing = ref(false);
+        const careerStatement = reactive({
+          title: '경력기술서',
+          overview: '',
+          sections: []
+        });
+        const editData = reactive({
+          title: '',
+          overview: '',
+          sections: []
+        });
+
+        onMounted(async () => {
+          try {
+            const response = await fetch('http://localhost:8000/api/resume/career-statement');
+            if (!response.ok) throw new Error('데이터 로드 실패');
+            const data = await response.json();
+            Object.assign(careerStatement, data);
+            Object.assign(editData, JSON.parse(JSON.stringify(data)));
+            loading.value = false;
+          } catch (err) {
+            console.error(err);
+            loading.value = false;
+          }
+        });
+
+        const saveCareerStatement = async () => {
+          try {
+            const response = await fetch('http://localhost:8000/api/resume/career-statement', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(editData),
+            });
+            if (!response.ok) throw new Error('저장 실패');
+            Object.assign(careerStatement, editData);
+            isEditing.value = false;
+            alert('✅ 경력기술서가 저장되었습니다.');
+          } catch (err) {
+            alert('❌ 저장 실패: ' + err.message);
+          }
+        };
+
+        const goHome = () => {
+          window.location.href = '/';
+        };
+
+        return {
+          loading,
+          isEditing,
+          careerStatement,
+          editData,
+          saveCareerStatement,
+          goHome
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

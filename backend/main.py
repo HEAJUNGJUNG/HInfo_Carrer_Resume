@@ -108,11 +108,19 @@ async def update_personal(personal: PersonalInfo):
     save_resume(data)
     return {"status": "success", "message": "개인정보가 업데이트되었습니다."}
 
-@app.get("/api/resume/career")
-async def get_career():
-    """경력 요약 조회"""
+@app.get("/api/resume/career-statement")
+async def get_career_statement():
+    """경력기술서 조회"""
     data = load_resume()
-    return data.get("careerSummary")
+    return data.get("careerStatement")
+
+@app.put("/api/resume/career-statement")
+async def update_career_statement(statement: dict):
+    """경력기술서 수정"""
+    data = load_resume()
+    data["careerStatement"] = statement
+    save_resume(data)
+    return {"status": "success", "message": "경력기술서가 업데이트되었습니다."}
 
 @app.put("/api/resume/career")
 async def update_career(career: CareerSummary):
