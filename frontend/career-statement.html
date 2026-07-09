@@ -110,7 +110,9 @@
         </div>
 
         <h2>경력</h2>
-        <div v-for="emp in careerStatement.employment" :key="emp.company" class="section">
+        <div v-for="emp in careerStatement.employment" :key="emp.company" class="section" 
+             @click="selectEmployment()" 
+             :style="{ cursor: 'pointer', borderLeft: selectedType === 'employment' ? '4px solid #00f0ff' : '4px solid transparent', transition: 'all 0.3s' }">
           <div style="display: grid; grid-template-columns: 200px 1fr; gap: 2rem;">
             <div style="color: var(--text-faint); font-size: 0.9rem;">{{ emp.period }}<br>{{ emp.duration }}</div>
             <div>
@@ -121,7 +123,15 @@
         </div>
 
         <h2>프로젝트 상세</h2>
-        <div v-for="proj in careerStatement.projects" :key="proj.id" class="section" style="border-left: 3px solid #4fffb0; padding-left: 1.5rem;">
+        <div v-for="proj in careerStatement.projects" :key="proj.id" class="section" 
+             @click="selectProject(proj.id)"
+             :style="{ 
+               borderLeft: selectedProjectId === proj.id ? '4px solid #00f0ff' : '3px solid #4fffb0',
+               paddingLeft: '1.5rem',
+               cursor: 'pointer',
+               backgroundColor: selectedProjectId === proj.id ? 'rgba(0, 240, 255, 0.08)' : 'transparent',
+               transition: 'all 0.3s'
+             }">
           <div style="display: grid; grid-template-columns: 1fr auto; gap: 2rem; margin-bottom: 1rem;">
             <div style="font-weight: 600; font-size: 1.1rem;">{{ proj.name }}</div>
             <div style="color: var(--text-faint); font-size: 0.9rem; white-space: nowrap;">{{ proj.period }}</div>
@@ -146,24 +156,77 @@
       <div v-else class="section">
         <h2>📝 경력기술서 편집</h2>
         
-        <div style="margin-bottom: 1.5rem;">
-          <label style="display: block; margin-bottom: 0.5rem; color: var(--cyan-accent); font-family: 'Fira Code'; font-size: 12px; text-transform: uppercase;">제목</label>
-          <input v-model="editData.title" type="text" style="width: 100%; padding: 0.75rem; background: var(--bg-base); border: 1px solid var(--border-sub); color: var(--text-main); border-radius: 6px;">
+        <!-- 선택된 항목 없을 때 안내 -->
+        <div v-if="!selectedProjectId && selectedType !== 'employment'" style="padding: 2rem; background: var(--bg-card); border-radius: 8px; text-align: center; color: var(--text-muted);">
+          💡 위에서 프로젝트나 경력을 클릭하면 편집할 수 있습니다.
         </div>
 
-        <div style="margin-bottom: 1.5rem;">
-          <label style="display: block; margin-bottom: 0.5rem; color: var(--cyan-accent); font-family: 'Fira Code'; font-size: 12px; text-transform: uppercase;">개요</label>
-          <textarea v-model="editData.overview" rows="3" style="width: 100%; padding: 0.75rem; background: var(--bg-base); border: 1px solid var(--border-sub); color: var(--text-main); border-radius: 6px; font-family: 'Noto Sans KR';"></textarea>
-        </div>
-
-        <div v-for="(section, idx) in editData.sections" :key="section.id" style="margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-sub);">
-          <div style="margin-bottom: 0.5rem;">
-            <label style="color: var(--cyan-accent); font-family: 'Fira Code'; font-size: 12px; text-transform: uppercase;">섹션 제목</label>
-            <input v-model="section.title" type="text" style="width: 100%; padding: 0.75rem; background: var(--bg-base); border: 1px solid var(--border-sub); color: var(--text-main); border-radius: 6px; margin-top: 0.25rem;">
+        <!-- 프로젝트 편집 폼 -->
+        <div v-if="selectedType === 'project' && getSelectedProject" style="margin-top: 2rem;">
+          <h3 style="color: var(--cyan-accent); margin-bottom: 1.5rem;">✏️ {{ getSelectedProject.name }} 편집</h3>
+          
+          <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; color: var(--cyan-accent); font-family: 'Fira Code'; font-size: 12px; text-transform: uppercase;">프로젝트명</label>
+            <input v-model="getSelectedProject.name" type="text" style="width: 100%; padding: 0.75rem; background: var(--bg-base); border: 1px solid var(--border-sub); color: var(--text-main); border-radius: 6px;">
           </div>
-          <div>
-            <label style="color: var(--cyan-accent); font-family: 'Fira Code'; font-size: 12px; text-transform: uppercase;">내용</label>
-            <textarea v-model="section.content" rows="5" style="width: 100%; padding: 0.75rem; background: var(--bg-base); border: 1px solid var(--border-sub); color: var(--text-main); border-radius: 6px; margin-top: 0.25rem; font-family: 'Fira Code'; font-size: 12px;"></textarea>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+            <div>
+              <label style="display: block; margin-bottom: 0.5rem; color: var(--cyan-accent); font-family: 'Fira Code'; font-size: 12px; text-transform: uppercase;">기간 (시작)</label>
+              <input v-model="getSelectedProject.period" type="text" placeholder="2025.01 — 2025.06" style="width: 100%; padding: 0.75rem; background: var(--bg-base); border: 1px solid var(--border-sub); color: var(--text-main); border-radius: 6px;">
+            </div>
+          </div>
+
+          <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; color: var(--cyan-accent); font-family: 'Fira Code'; font-size: 12px; text-transform: uppercase;">역할</label>
+            <input v-model="getSelectedProject.role" type="text" style="width: 100%; padding: 0.75rem; background: var(--bg-base); border: 1px solid var(--border-sub); color: var(--text-main); border-radius: 6px;">
+          </div>
+
+          <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; color: var(--cyan-accent); font-family: 'Fira Code'; font-size: 12px; text-transform: uppercase;">기술 스택</label>
+            <input v-model="getSelectedProject.tech" type="text" style="width: 100%; padding: 0.75rem; background: var(--bg-base); border: 1px solid var(--border-sub); color: var(--text-main); border-radius: 6px;">
+          </div>
+
+          <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; color: var(--cyan-accent); font-family: 'Fira Code'; font-size: 12px; text-transform: uppercase;">성과 / 주요 업무</label>
+            <div v-if="getSelectedProject.bullets && getSelectedProject.bullets.length > 0" style="margin-bottom: 1rem;">
+              <div v-for="(bullet, idx) in getSelectedProject.bullets" :key="idx" style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <textarea v-model="getSelectedProject.bullets[idx]" rows="2" style="flex: 1; padding: 0.75rem; background: var(--bg-base); border: 1px solid var(--border-sub); color: var(--text-main); border-radius: 6px; font-family: 'Noto Sans KR'; font-size: 13px;"></textarea>
+                <button @click="removeBullet(idx)" style="padding: 0.75rem 1rem; background: rgba(255, 107, 107, 0.2); color: #ff6b6b; border: 1px solid rgba(255, 107, 107, 0.4); border-radius: 6px; cursor: pointer; font-family: 'Fira Code'; font-size: 12px;">✕</button>
+              </div>
+            </div>
+            <button @click="addBullet" style="width: 100%; padding: 0.75rem; background: rgba(79, 255, 176, 0.1); color: #4fffb0; border: 1px dashed rgba(79, 255, 176, 0.4); border-radius: 6px; cursor: pointer; font-family: 'Fira Code'; font-size: 12px;">+ 성과 항목 추가</button>
+          </div>
+        </div>
+
+        <!-- 기타 편집 폼 (필요시) -->
+        <div v-else-if="selectedType === 'employment'" style="margin-top: 2rem;">
+          <div style="padding: 2rem; background: var(--bg-card); border-radius: 8px; color: var(--text-muted);">
+            현재는 프로젝트 편집만 지원합니다.
+          </div>
+        </div>
+
+        <!-- 일반 섹션 편집 -->
+        <div v-else style="margin-top: 2rem;">
+          <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; color: var(--cyan-accent); font-family: 'Fira Code'; font-size: 12px; text-transform: uppercase;">제목</label>
+            <input v-model="editData.title" type="text" style="width: 100%; padding: 0.75rem; background: var(--bg-base); border: 1px solid var(--border-sub); color: var(--text-main); border-radius: 6px;">
+          </div>
+
+          <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; color: var(--cyan-accent); font-family: 'Fira Code'; font-size: 12px; text-transform: uppercase;">개요</label>
+            <textarea v-model="editData.overview" rows="3" style="width: 100%; padding: 0.75rem; background: var(--bg-base); border: 1px solid var(--border-sub); color: var(--text-main); border-radius: 6px; font-family: 'Noto Sans KR';"></textarea>
+          </div>
+
+          <div v-for="(section, idx) in editData.sections" :key="section.id" style="margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-sub);">
+            <div style="margin-bottom: 0.5rem;">
+              <label style="color: var(--cyan-accent); font-family: 'Fira Code'; font-size: 12px; text-transform: uppercase;">섹션 제목</label>
+              <input v-model="section.title" type="text" style="width: 100%; padding: 0.75rem; background: var(--bg-base); border: 1px solid var(--border-sub); color: var(--text-main); border-radius: 6px; margin-top: 0.25rem;">
+            </div>
+            <div>
+              <label style="color: var(--cyan-accent); font-family: 'Fira Code'; font-size: 12px; text-transform: uppercase;">내용</label>
+              <textarea v-model="section.content" rows="5" style="width: 100%; padding: 0.75rem; background: var(--bg-base); border: 1px solid var(--border-sub); color: var(--text-main); border-radius: 6px; margin-top: 0.25rem; font-family: 'Fira Code'; font-size: 12px;"></textarea>
+            </div>
           </div>
         </div>
 
@@ -181,17 +244,24 @@
   </div>
 
   <script>
-    const { createApp, ref, reactive, onMounted } = Vue;
+    const { createApp, ref, reactive, onMounted, computed } = Vue;
 
     createApp({
       setup() {
         const loading = ref(true);
         const isEditing = ref(false);
+        const selectedProjectId = ref(null);
+        const selectedType = ref(null); // 'project', 'employment', 'section'
+        
         const careerStatement = reactive({
           title: '경력기술서',
           overview: '',
+          summary: '',
+          employment: [],
+          projects: [],
           sections: []
         });
+        
         const editData = reactive({
           title: '',
           overview: '',
@@ -212,6 +282,47 @@
           }
         });
 
+        const selectProject = (projectId) => {
+          selectedProjectId.value = projectId;
+          selectedType.value = 'project';
+        };
+
+        const selectEmployment = () => {
+          selectedProjectId.value = null;
+          selectedType.value = 'employment';
+        };
+
+        const getSelectedProject = computed(() => {
+          if (selectedType.value === 'project' && selectedProjectId.value) {
+            return editData.projects.find(p => p.id === selectedProjectId.value);
+          }
+          return null;
+        });
+
+        const updateSelectedProject = (field, value) => {
+          const project = getSelectedProject.value;
+          if (project) {
+            project[field] = value;
+          }
+        };
+
+        const addBullet = () => {
+          const project = getSelectedProject.value;
+          if (project && !project.bullets) {
+            project.bullets = [];
+          }
+          if (project) {
+            project.bullets.push('');
+          }
+        };
+
+        const removeBullet = (idx) => {
+          const project = getSelectedProject.value;
+          if (project && project.bullets) {
+            project.bullets.splice(idx, 1);
+          }
+        };
+
         const saveCareerStatement = async () => {
           try {
             const response = await fetch('http://localhost:8000/api/resume/career-statement', {
@@ -222,6 +333,8 @@
             if (!response.ok) throw new Error('저장 실패');
             Object.assign(careerStatement, editData);
             isEditing.value = false;
+            selectedProjectId.value = null;
+            selectedType.value = null;
             alert('✅ 경력기술서가 저장되었습니다.');
           } catch (err) {
             alert('❌ 저장 실패: ' + err.message);
@@ -235,8 +348,16 @@
         return {
           loading,
           isEditing,
+          selectedProjectId,
+          selectedType,
           careerStatement,
           editData,
+          selectProject,
+          selectEmployment,
+          getSelectedProject,
+          updateSelectedProject,
+          addBullet,
+          removeBullet,
           saveCareerStatement,
           goHome
         };
