@@ -94,7 +94,7 @@
     <nav>
       <div class="nav-logo" @click="goHome">HJ.DEV</div>
       <div class="nav-links">
-        <a href="/" style="text-decoration: none;">← 돌아가기</a>
+        <a href="index.html" style="text-decoration: none;">← 돌아가기</a>
         <a href="#" @click.prevent="isEditing = !isEditing" style="color: #4fffb0;">{{ isEditing ? '닫기' : '✎ 편집' }}</a>
       </div>
     </nav>
@@ -196,7 +196,7 @@
         };
 
         const goHome = () => {
-          window.location.href = '/';
+          window.location.href = './index.html';
         };
 
         return {

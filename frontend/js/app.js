@@ -9,7 +9,7 @@ createApp({
         <div class="nav-links">
           <a href="#" @click.prevent="currentView = 'portfolio'">Portfolio</a>
           <a href="#" @click.prevent="currentView = 'admin'">Admin</a>
-          <a href="/frontend/career-statement.html" style="color: #4fffb0;">📄 Statement</a>
+          <a href="career-statement.html" style="color: #4fffb0;">📄 Statement</a>
         </div>
       </nav>
 
