@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="ko">
-<head>
+<html lang="ko" data-theme="light"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>경력기술서 · 정혜정</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&amp;family=Noto+Serif+KR:wght@400;600&amp;display=swap" rel="stylesheet">
 <style>
 :root {
   --bg-page: #f2f2ef; --bg-doc: #ffffff; --bg-muted: #f8f8f6; --bg-tag: #f2f2ef;
@@ -127,8 +126,141 @@ body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg-page); colo
       </button>
       <button class="print-btn" onclick="window.print()">인쇄</button>
       <button class="print-btn" id="pdfBtn" onclick="downloadPDF()">PDF 저장</button>
+      <button class="theme-toggle" id="adminBtn" onclick="openAdminAuth()" style="display: flex;">🔐 편집</button>
     </div>
   </div>
+
+  <!-- 인증 모달 -->
+  <div id="authModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:none;align-items:center;justify-content:center;">
+    <div style="background:#18181f;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:2rem;width:340px;max-width:90vw;">
+      <div style="font-family:monospace;font-size:13px;color:#aaa;margin-bottom:1.25rem;letter-spacing:.05em">🔐 관리자 인증</div>
+      <input id="secretInput" type="password" placeholder="시크릿 키 입력" style="width:100%;padding:10px 14px;background:#0a0a0f;border:1px solid rgba(255,255,255,.15);border-radius:4px;color:#e8e8f0;font-family:monospace;font-size:13px;outline:none;margin-bottom:.75rem" onkeydown="if(event.key==='Enter')verifySecret()">
+      <div id="authError" style="font-size:12px;color:#ff6b6b;min-height:18px;margin-bottom:.75rem"></div>
+      <div style="display:flex;gap:8px">
+        <button onclick="verifySecret()" style="flex:1;padding:9px;background:#7c6fff;color:#fff;border:none;border-radius:4px;font-family:monospace;font-size:12px;cursor:pointer">확인</button>
+        <button onclick="closeAuthModal()" style="flex:1;padding:9px;background:transparent;color:#aaa;border:1px solid rgba(255,255,255,.15);border-radius:4px;font-family:monospace;font-size:12px;cursor:pointer">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 편집 패널 -->
+  <div id="editPanel" style="display: block; position: fixed; top: 0px; right: 0px; width: 480px; max-width: 95vw; height: 100vh; background: rgb(17, 17, 24); border-left: 1px solid rgba(255, 255, 255, 0.08); z-index: 9998; overflow-y: auto; box-shadow: rgba(0, 0, 0, 0.5) -8px 0px 40px;">
+    <div style="padding:1.25rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;">
+      <span style="font-family:monospace;font-size:13px;color:#e8e8f0">✏️ 경력기술서 편집</span>
+      <button onclick="closeEditPanel()" style="background:none;border:none;color:#666;cursor:pointer;font-size:18px;padding:0">✕</button>
+    </div>
+
+    <div style="padding:1.25rem 1.5rem;">
+      <!-- GitHub 설정 -->
+      <div style="margin-bottom:1.5rem">
+        <div style="font-family:monospace;font-size:11px;color:#666;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.75rem">GitHub 설정</div>
+        <input id="ghToken" type="password" placeholder="GitHub Personal Access Token" style="width:100%;padding:8px 12px;background:#0a0a0f;border:1px solid rgba(255,255,255,.1);border-radius:4px;color:#e8e8f0;font-family:monospace;font-size:12px;outline:none;margin-bottom:.5rem">
+        <input id="ghRepo" type="text" placeholder="owner/repo (예: heajungjung/HEAJUNG.github.io)" style="width:100%;padding:8px 12px;background:#0a0a0f;border:1px solid rgba(255,255,255,.1);border-radius:4px;color:#e8e8f0;font-family:monospace;font-size:12px;outline:none;margin-bottom:.5rem">
+        <input id="ghPath" type="text" placeholder="파일 경로 (예: pages/career.html)" style="width:100%;padding:8px 12px;background:#0a0a0f;border:1px solid rgba(255,255,255,.1);border-radius:4px;color:#e8e8f0;font-family:monospace;font-size:12px;outline:none">
+        <div style="font-size:11px;color:#444;margin-top:.4rem">설정은 localStorage에 저장됩니다</div>
+        <button onclick="saveGhConfig()" style="margin-top:.6rem;padding:6px 14px;background:#2a2a38;color:#aaa;border:1px solid rgba(255,255,255,.1);border-radius:4px;font-family:monospace;font-size:11px;cursor:pointer">저장</button>
+      </div>
+
+      <div style="height:1px;background:rgba(255,255,255,.06);margin-bottom:1.5rem"></div>
+
+      <!-- 프로젝트 목록 -->
+      <div style="font-family:monospace;font-size:11px;color:#666;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.75rem">프로젝트 관리</div>
+      <button onclick="openAddProject()" style="width:100%;padding:10px;background:#1a1a28;border:1px dashed rgba(124,111,255,.4);border-radius:4px;color:#7c6fff;font-family:monospace;font-size:12px;cursor:pointer;margin-bottom:1rem">+ 새 프로젝트 추가</button>
+      <div id="projEditList">
+    <div style="padding:.75rem 1rem;background:#0a0a0f;border:1px solid rgba(255,255,255,.07);border-radius:4px;margin-bottom:.5rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(124,111,255,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.07)'" onclick="openEditProject(0)">
+      <div style="font-size:12.5px;color:#e8e8f0;font-weight:500">기아 군수 원가관리 시스템 개발·운영</div>
+      <div style="font-size:11px;color:#555;margin-top:2px">2026.02 — 2027.02</div>
+    </div>
+  
+    <div style="padding:.75rem 1rem;background:#0a0a0f;border:1px solid rgba(255,255,255,.07);border-radius:4px;margin-bottom:.5rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(124,111,255,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.07)'" onclick="openEditProject(1)">
+      <div style="font-size:12.5px;color:#e8e8f0;font-weight:500">기아 군수 협력사포탈 시스템 운영</div>
+      <div style="font-size:11px;color:#555;margin-top:2px">2026.01 — 진행중</div>
+    </div>
+  
+    <div style="padding:.75rem 1rem;background:#0a0a0f;border:1px solid rgba(255,255,255,.07);border-radius:4px;margin-bottom:.5rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(124,111,255,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.07)'" onclick="openEditProject(2)">
+      <div style="font-size:12.5px;color:#e8e8f0;font-weight:500">기아 방산보안포탈 시스템 개발·운영</div>
+      <div style="font-size:11px;color:#555;margin-top:2px">2025.11 — 2026.12</div>
+    </div>
+  
+    <div style="padding:.75rem 1rem;background:#0a0a0f;border:1px solid rgba(255,255,255,.07);border-radius:4px;margin-bottom:.5rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(124,111,255,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.07)'" onclick="openEditProject(3)">
+      <div style="font-size:12.5px;color:#e8e8f0;font-weight:500">사내 인트라넷 개발 (휴가/근태 관리)</div>
+      <div style="font-size:11px;color:#555;margin-top:2px">2025.03 — 2025.10</div>
+    </div>
+  
+    <div style="padding:.75rem 1rem;background:#0a0a0f;border:1px solid rgba(255,255,255,.07);border-radius:4px;margin-bottom:.5rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(124,111,255,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.07)'" onclick="openEditProject(4)">
+      <div style="font-size:12.5px;color:#e8e8f0;font-weight:500">리액트 변환 프로젝트</div>
+      <div style="font-size:11px;color:#555;margin-top:2px">2025.01 — 2025.02</div>
+    </div>
+  
+    <div style="padding:.75rem 1rem;background:#0a0a0f;border:1px solid rgba(255,255,255,.07);border-radius:4px;margin-bottom:.5rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(124,111,255,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.07)'" onclick="openEditProject(5)">
+      <div style="font-size:12.5px;color:#e8e8f0;font-weight:500">현대 상용 시작차 관리 시스템 개발</div>
+      <div style="font-size:11px;color:#555;margin-top:2px">2024.10 — 2025.03</div>
+    </div>
+  
+    <div style="padding:.75rem 1rem;background:#0a0a0f;border:1px solid rgba(255,255,255,.07);border-radius:4px;margin-bottom:.5rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(124,111,255,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.07)'" onclick="openEditProject(6)">
+      <div style="font-size:12.5px;color:#e8e8f0;font-weight:500">현대 전자 부품 시스템 개발</div>
+      <div style="font-size:11px;color:#555;margin-top:2px">2024.07 — 2024.12</div>
+    </div>
+  
+    <div style="padding:.75rem 1rem;background:#0a0a0f;border:1px solid rgba(255,255,255,.07);border-radius:4px;margin-bottom:.5rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(124,111,255,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.07)'" onclick="openEditProject(7)">
+      <div style="font-size:12.5px;color:#e8e8f0;font-weight:500">기아 군수 재원관리 시스템 개발</div>
+      <div style="font-size:11px;color:#555;margin-top:2px">2024.06 — 2024.07</div>
+    </div>
+  
+    <div style="padding:.75rem 1rem;background:#0a0a0f;border:1px solid rgba(255,255,255,.07);border-radius:4px;margin-bottom:.5rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(124,111,255,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.07)'" onclick="openEditProject(8)">
+      <div style="font-size:12.5px;color:#e8e8f0;font-weight:500">현대 주행 데이터 시각화 프로젝트</div>
+      <div style="font-size:11px;color:#555;margin-top:2px">2023.05 — 2023.09</div>
+    </div>
+  
+    <div style="padding:.75rem 1rem;background:#0a0a0f;border:1px solid rgba(255,255,255,.07);border-radius:4px;margin-bottom:.5rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(124,111,255,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.07)'" onclick="openEditProject(9)">
+      <div style="font-size:12.5px;color:#e8e8f0;font-weight:500">군수 정비 시스템 넥사크로 변환 프로젝트</div>
+      <div style="font-size:11px;color:#555;margin-top:2px">2023.10 — 2024.04</div>
+    </div>
+  
+    <div style="padding:.75rem 1rem;background:#0a0a0f;border:1px solid rgba(255,255,255,.07);border-radius:4px;margin-bottom:.5rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(124,111,255,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.07)'" onclick="openEditProject(10)">
+      <div style="font-size:12.5px;color:#e8e8f0;font-weight:500">기아 군수 중량 관리 시스템 개발</div>
+      <div style="font-size:11px;color:#555;margin-top:2px">2022.09 — 2023.02</div>
+    </div>
+  
+    <div style="padding:.75rem 1rem;background:#0a0a0f;border:1px solid rgba(255,255,255,.07);border-radius:4px;margin-bottom:.5rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(124,111,255,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.07)'" onclick="openEditProject(11)">
+      <div style="font-size:12.5px;color:#e8e8f0;font-weight:500">현대 소프트웨어 업데이트 관리 시스템 개선</div>
+      <div style="font-size:11px;color:#555;margin-top:2px">2022.05 — 2022.08</div>
+    </div>
+  
+    <div style="padding:.75rem 1rem;background:#0a0a0f;border:1px solid rgba(255,255,255,.07);border-radius:4px;margin-bottom:.5rem;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(124,111,255,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.07)'" onclick="openEditProject(12)">
+      <div style="font-size:12.5px;color:#e8e8f0;font-weight:500">현대 네트워크 통합개발 지원 사내시스템 개선</div>
+      <div style="font-size:11px;color:#555;margin-top:2px">2022.03 — 2022.05</div>
+    </div>
+  </div>
+    </div>
+  </div>
+
+  <!-- 프로젝트 편집 모달 -->
+  <div id="projModal" style="display: none; position: fixed; inset: 0px; background: rgba(0, 0, 0, 0.8); z-index: 10000; align-items: center; justify-content: center;">
+    <div style="background:#18181f;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:1.75rem;width:560px;max-width:95vw;max-height:90vh;overflow-y:auto;">
+      <div style="font-family:monospace;font-size:13px;color:#e8e8f0;margin-bottom:1.25rem" id="projModalTitle">프로젝트 수정</div>
+
+      <div style="display:flex;flex-direction:column;gap:.6rem">
+        <input id="pName" type="text" placeholder="프로젝트명" style="padding:9px 12px;background:#0a0a0f;border:1px solid rgba(255,255,255,.12);border-radius:4px;color:#e8e8f0;font-size:13px;outline:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem">
+          <input id="pPeriodStart" type="text" placeholder="시작 (예: 2025.01)" style="padding:9px 12px;background:#0a0a0f;border:1px solid rgba(255,255,255,.12);border-radius:4px;color:#e8e8f0;font-size:12px;outline:none">
+          <input id="pPeriodEnd" type="text" placeholder="종료 (예: 2025.06 또는 진행중)" style="padding:9px 12px;background:#0a0a0f;border:1px solid rgba(255,255,255,.12);border-radius:4px;color:#e8e8f0;font-size:12px;outline:none">
+        </div>
+        <input id="pRole" type="text" placeholder="역할" style="padding:9px 12px;background:#0a0a0f;border:1px solid rgba(255,255,255,.12);border-radius:4px;color:#e8e8f0;font-size:13px;outline:none">
+        <input id="pTech" type="text" placeholder="Tech: Java 21, Spring Boot, ..." style="padding:9px 12px;background:#0a0a0f;border:1px solid rgba(255,255,255,.12);border-radius:4px;color:#e8e8f0;font-size:12px;outline:none">
+        <textarea id="pBullets" placeholder="주요 업무 (줄바꿈으로 항목 구분, **굵게** 사용 가능)" rows="6" style="padding:9px 12px;background:#0a0a0f;border:1px solid rgba(255,255,255,.12);border-radius:4px;color:#e8e8f0;font-size:12px;outline:none;resize:vertical;line-height:1.6;font-family:inherit"></textarea>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:1.25rem">
+        <button onclick="saveProject()" style="flex:1;padding:10px;background:#7c6fff;color:#fff;border:none;border-radius:4px;font-family:monospace;font-size:12px;cursor:pointer">저장</button>
+        <button id="deleteProjectBtn" onclick="deleteProject()" style="padding: 10px 16px; background: rgb(42, 26, 26); color: rgb(255, 107, 107); border: 1px solid rgba(255, 107, 107, 0.3); border-radius: 4px; font-family: monospace; font-size: 12px; cursor: pointer; display: block;">삭제</button>
+        <button onclick="closeProjModal()" style="flex:1;padding:10px;background:transparent;color:#aaa;border:1px solid rgba(255,255,255,.12);border-radius:4px;font-family:monospace;font-size:12px;cursor:pointer">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 저장 상태 토스트 -->
+  <div id="toast" style="display: block; position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); background: rgb(26, 26, 40); border: 1px solid rgba(124, 111, 255, 0.4); color: rgb(232, 232, 240); padding: 10px 20px; border-radius: 6px; font-family: monospace; font-size: 13px; z-index: 10001; white-space: nowrap;">⏳ GitHub에 저장 중...</div>
 
   <div class="doc">
 
@@ -137,7 +269,7 @@ body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg-page); colo
       <div>
         <div class="doc-label">경력기술서</div>
         <div class="doc-name">정혜정</div>
-        <div class="doc-role">풀스택 개발자 · 경력 5년 · 자동차/방산 도메인</div>
+        <div class="doc-role">백엔드 엔지니어 · 거버넌스/보안 아키텍처 · 경력 5년</div>
       </div>
       <div class="doc-contact">
         <div class="contact-line"><span class="clabel">Phone</span> 010-3887-2754</div>
@@ -149,11 +281,9 @@ body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg-page); colo
     <div class="section">
       <div class="section-head"><h2>직무 요약</h2></div>
       <div class="summary-box">
-        웹 서비스 풀스택 개발과 자동차 도메인의 다양한 경험을 바탕으로, 현재는 인프라 단까지 아우르는 운영 업무를 담당하고 있습니다.
-        주요 기술 스택은 Java 21, Spring Boot, MySQL, Thymeleaf, JavaScript(ES6+), agGrid이며,
-        시스템별 요구사항에 맞는 백엔드 비즈니스 로직 설계와 고도화된 사용자 화면 구현을 주로 담당해왔습니다.
-        특히 <strong>대량 데이터의 지연 없는 그리드 렌더링과 배치성 프로세스 설계</strong>에 특화되어 있으며,
-        소나큐브 정적분석·모의해킹 대응·Nginx 보안 라우팅 등 보안·인프라 영역으로 꾸준히 역량을 확장 중입니다.
+        지난 5년간 국가 방위산업 및 글로벌 완성차 대기업의 엔터프라이즈 시스템을 주도하며, 대규모 트래픽 환경에서의 고가용성 아키텍처 설계와 <strong>데이터 보안 거버넌스 구축</strong>에 집중해 왔습니다.<br><br>
+        특히 사용자 소속 및 역할에 따른 <strong>멀티테넌트(Multi-tenant) 완벽 데이터 격리</strong>, 전사 <strong>SSO 기반 2-Layer 인가(Authorization) 제어</strong>, 그리고 패킷 위변조를 방어하는 <strong>Zero Trust 기반 API 보안</strong>에 특화되어 있습니다.<br><br>
+        단순한 기능 구현을 넘어, 관리자 화면에서 즉시 통제 가능한 <strong>코드리스(Code-less) 동적 권한 체계</strong>를 구축하고 쿼리 튜닝으로 대용량 데이터 처리 속도를 80% 이상 개선하는 등, B2B 엔터프라이즈 플랫폼이 요구하는 수준 높은 신뢰성과 확장성을 추구해 왔습니다.
       </div>
     </div>
 
@@ -176,36 +306,55 @@ body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg-page); colo
       <div class="section-head"><h2>프로젝트 상세</h2></div>
       <div class="proj-list">
 
+        <!-- 기아 군수 원가관리 -->
         <div class="proj-item">
           <div class="proj-header">
-            <div class="proj-name">기아 군수 협력사포탈 시스템 운영</div>
-            <div class="proj-period">2026.01 — 진행중</div>
+            <div class="proj-name">기아 군수 원가관리 시스템 개발·운영</div>
+            <div class="proj-period">2026.02 — 2027.02</div>
           </div>
-          <div class="proj-role">역할: 사용자 VOC 대응, Linux 기반 서버 운영·배포, Batch 서버 모니터링</div>
-          <div class="proj-tech">Tech: Java 21, Spring Boot, MySQL, Thymeleaf, Linux, Nginx, agGrid</div>
+          <div class="proj-role">역할: 보안 아키텍처 개선 및 운영 개발</div>
+          <div class="proj-tech">Tech: Java 21, Spring Boot, MySQL, Thymeleaf, JavaScript(ES6+)</div>
           <ul class="proj-bullets">
-            <li>[애자일 개발] 긴급 비즈니스 요구사항을 UI 설계부터 백엔드 데이터 연동까지 주도하여 개발</li>
-            <li>[로드밸런싱 최적화] web/was 이중화 환경에서 특정 서버로 트래픽이 몰리는 현상을 nginx server.conf 수정으로 <strong>트래픽 균등 분산</strong></li>
-            <li>[외부 DRM 서버 연동] 자동 갱신되는 Key 파일 수신 상태 및 서비스 로그 모니터링</li>
-            <li>[시스템 가용성 확보] 서버 재기동 시 DRM 서비스 자동 구동을 위한 .service 파일 작성 및 Linux 서비스 데몬 등록</li>
-            <li>[보안라우팅 재설정] 내부 대시보드 연동 시 차단된 필수 경로를 파악하여 특정 url 패턴만 허용하도록 Location 블록 재설정</li>
-            <li>[보안취약점 개선] 운영 시스템 대상 모의해킹 결과 보안 취약점 3건 식별 및 조치 검증 · 인증 쿠키(X-AUTH-TOKEN) HttpOnly/Secure 미적용 → OncePerRequestFilter 기반 커스텀 필터로 302 리다이렉트 포함 전체 쿠키 발행 시점 강제 적용 · 파일 업로드 경로 HTML 직접 실행 취약점 → Content-Disposition 헤더 강제 설정으로 브라우저 실행 차단 → Thymeleaf th:utext → th:text 수정으로 HTML 태그 렌더링 차단</li>
+            <li>[서버 사이드 인가 아키텍처 개편] 모의해킹 취약점(패킷 및 UI 조작을 통한 인가 우회 및 DB 임의 조작) 대응 — 클라이언트 패킷 데이터 기반의 권한 체크 로직을 전면 폐기하고, <strong>세션(Session)에 담긴 검증된 서버 데이터를 기준으로 권한을 최종 체크</strong>하도록 보안 아키텍처를 변경하여 비정상적인 접근 원천 차단</li>
           </ul>
         </div>
 
         <div class="proj-item">
           <div class="proj-header">
+            <div class="proj-name">기아 군수 협력사포탈 시스템 운영</div>
+            <div class="proj-period">2026.01 — 진행중</div>
+          </div>
+          <div class="proj-role">역할: 사용자 VOC 대응, 보안 취약점 점검 및 아키텍처 개선, 서버 운영·배포</div>
+          <div class="proj-tech">Tech: Java 21, Spring Boot, MySQL, Thymeleaf, Linux, Nginx, agGrid</div>
+          <ul class="proj-bullets">
+            <li>[Zero Trust 보안 아키텍처] 모의해킹 시 식별된 패킷 위변조 및 UI 조작(비활성화 버튼 강제 활성화)을 통한 권한 우회 방어를 위해, 클라이언트 요청을 신뢰하지 않고 DB 트랜잭션 진입 직전 서버 단에서 실제 권한을 최종 검증하는 구조로 전면 개편</li>
+            <li>[엔터프라이즈 통합 인증(SSO)] 전사 표준 SSO 연동 기반 로그인 구현 및 OncePerRequestFilter를 활용한 API 접근 통제(2-Layer 권한 분리 아키텍처) 안정적 운영</li>
+            <li>[고가용성 로드밸런싱] web/was 이중화 환경에서 특정 서버로 트래픽이 몰리는 현상을 nginx server.conf 튜닝으로 트래픽 균등 분산 실현</li>
+            <li>[보안 라우팅 &amp; 가용성 확보] 내부 대시보드 연동 시 차단된 필수 경로를 파악하여 화이트리스트(Location 블록) 재설정 및 외부 DRM 서버 연동 데몬(.service) 자동화로 보안 서비스 연속성 보장</li>
+            <li>[세션 취약점 조치] 인증 쿠키(X-AUTH-TOKEN) HttpOnly/Secure 강제 적용으로 세션 하이재킹 원천 차단 및 파일 업로드 경로 Content-Disposition 헤더 강제 설정으로 브라우저 실행 취약점 조치</li>
+            <li>[보안 감사 로그 시스템 &amp; DB I/O 최적화] 감사 및 사용자 행위 추적을 목표로, 데이터 변경이나 조회(Mapper 실행)가 일어나는 시점에 실시간으로 접속 기록을 수집하는 백엔드 시스템 개발</li>
+            <li>[Spring AOP 기반 비침습적 가로채기] 기 구축된 비즈니스 로직에 영향(Side-effect)을 주지 않기 위해 Spring AOP를 도입, 매퍼 레이어 실행 시점에 유저 세션 정보를 동적으로 가로채는 비침습적(Non-invasive) 아키텍처 구현 (관심사의 분리 달성)</li>
+            <li>[인메모리 버퍼링 및 임계치 기반 벌크 저장] 실시간 DB I/O로 인한 서버 부하 및 커넥션 풀 고갈을 방지하기 위해, 수집된 로그를 동시성이 보장된 ConcurrentLinkedQueue에 임시 적재한 후, 설정한 임계치(Threshold) 도달 시에만 MyBatis 를 통해 벌크(Bulk) 인서트 되도록 설계</li>
+            <li>[스케줄러 기반 데이터 유실 방지] 트래픽이 낮아 임계치를 채우지 못하고 사용자가 이탈하는 예외 케이스를 커버하기 위해, 30초 주기의 Spring Scheduler를 이중 백업 트리거로 가동하여 메모리에 남은 잔여 로그를 안전하게 상시 Flush 하도록 데이터 정합성 보장</li>
+          </ul>
+        </div>
+
+        <!-- 기아 방산보안포탈 -->
+        <div class="proj-item">
+          <div class="proj-header">
             <div class="proj-name">기아 방산보안포탈 시스템 개발·운영</div>
             <div class="proj-period">2025.11 — 2026.12</div>
           </div>
-          <div class="proj-role">역할: 자산 관리 시스템 풀스택 개발 및 서비스 배포·운영</div>
+          <div class="proj-role">역할: 방산 자산 관리 시스템 멀티테넌트 아키텍처 및 풀스택 개발</div>
           <div class="proj-tech">Tech: Java 21, Spring Boot, MySQL, Thymeleaf, JavaScript(ES6+), agGrid</div>
           <ul class="proj-bullets">
-            <li>[배치 개발] 사용자 Web 발신(SMS) 알림 및 메일 알림 기능 <strong>Spring Batch 구현</strong></li>
-            <li>[풀스택 개발] Thymeleaf + ES6+ 프론트엔드 구축, Ajax API 및 async/await 비동기 흐름 제어</li>
-            <li>[REST API 구현] 모의해킹 취약점 대비 데이터 처리 API를 POST 방식으로 설계, CSV 업로드 시 DTO 활용으로 안정적인 데이터 매핑 보장</li>
-            <li>[보안 취약점 개선] 민감 정보(주민등록번호)의 페이로드 노출 취약점 조치를 위해 데이터 구간 암호화를 적용하고, RestTemplate 기반의 내부 서버(Tomcat) API 통신망을 구축하여 데이터 탈취 위험을 원천 차단함 </li>
-            <li>[오픈소스 취약점 조치] Black Duck 보안 진단 결과에 따라 Tomcat, Spring Security, Thymeleaf 등 핵심 의존성 라이브러리를 최신 버전으로 마이그레이션 및 호환성 이슈를 해결하여 운영 서버에 안정적으로 배포.</li>
+            <li>[멀티테넌트 데이터 격리] 시스템 접속 사용자의 소속 및 역할에 따라 DB 접근(Row-level)이 엄격히 통제되도록 <strong>멀티테넌트 기반 데이터 격리망</strong> 완벽 구축</li>
+            <li>[코드리스(Code-less) 동적 인가] 비즈니스 로직 내 하드코딩된 권한 제어를 배제하고, 소스단 배포 없이 <strong>Admin 화면에서 즉시 테넌트/사용자별 권한을 조합하고 통제</strong>할 수 있는 동적 접근 제어 메타데이터 인프라 완성</li>
+            <li>[개인정보 패킷 암호화 및 마스킹] 모의해킹 취약점(개인정보 패킷 탈취를 통한 중요 정보 평문 노출) 조치 — 통신 구간 내 <strong>공개키(Public Key) 기반 패킷 암호화</strong>를 도입하여 탈취 시에도 해독이 불가능하도록 구성하고, 서버 사이드 복호화 및 프론트엔드 데이터 마스킹 강제 적용</li>
+            <li>[어플리케이션 취약점 직접 조치] Black Duck 보안 진단에 따른 어플리케이션 레벨의 취약점을 해결하기 위해, Spring Security, Tomcat 등 <strong>핵심 의존성을 직접 버전업하고 서버 환경에서 테스트 및 검증하여 무중단 마이그레이션을 주도함</strong></li>
+            <li>[배치 및 풀스택 개발] 대용량 사용자 Web 발신(SMS)/메일 알림 기능 Spring Batch 구현 및 Thymeleaf + ES6+ 기반 프론트엔드 비동기 흐름 제어(async/await) 최적화</li>
+            <li>[오픈소스 컴플라이언스 확보] Black Duck 코드 진단 결과 도출된 어플리케이션 단의 취약점을 직접 분석하고, <strong>라이브러리 버전 업그레이드 및 운영 서버 테스트를 주도하여 안전하게 배포함</strong></li>
+            <li>[CI/CD]GitLab CI/CD와 SonarQube를 연동하여 MSA 모듈별 정적 분석 자동화 파이프라인 구축 및 코드 품질 관리 체계 도입</li>
           </ul>
         </div>
 
@@ -244,7 +393,7 @@ body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg-page); colo
           <div class="proj-role">역할: 대량 데이터 처리 로직 개선 및 쿼리 튜닝 (Performance Tuning)</div>
           <div class="proj-tech">Tech: Oracle, PL/SQL, Java, Spring MVC, Batch</div>
           <ul class="proj-bullets">
-            <li>[속도 80% 개선] BOM 조회 로직 내 불필요한 Cursor 반복 제거 및 Full Scan 제거 — <strong>응답속도 5분 → 1분 미만</strong></li>
+            <li>[속도 80% 개선] BOM 조회 로직 내 불필요한 Cursor 반복 제거 및 Full Scan 제거 — <strong>응답속도 5분 → 1분 미만 획기적 단축</strong></li>
             <li>[대량 데이터 파싱] Apache POI로 엑셀 형태 대량 부품 데이터 파싱 후 DB 일괄 적재, 데이터 검증 로직 추가로 안정성 보장</li>
           </ul>
         </div>
@@ -257,8 +406,8 @@ body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg-page); colo
           <div class="proj-role">역할: 타 시스템 부품 정보 동기화 프로시저 개발 및 배치 설정</div>
           <div class="proj-tech">Tech: Java, Spring MVC, Oracle, iBatis</div>
           <ul class="proj-bullets">
-            <li>[코드 리팩토링] 비즈니스 로직 내 하드코딩 값을 DB 기반 메타데이터(공통 코드/규칙 테이블)로 분리 — 코드 수정 없이 즉시 오류 수정 가능하도록 재설계, <strong>운영비용 절감</strong></li>
-            <li>[데이터 처리 성능 최적화] 순차 처리 방식을 집합(Set) 기반 일괄처리로 재설계 — 메모리 점유·속도 저하 해소</li>
+            <li>[동적 메타데이터 분리] 비즈니스 로직 내 하드코딩 값을 DB 기반 메타데이터(공통 코드/규칙 테이블)로 분리 — 코드 수정 없이 즉시 오류 수정 가능하도록 재설계하여 <strong>운영비용 절감 및 정책 기반 접근 제어 토대 마련</strong></li>
+            <li>[데이터 처리 성능 최적화] 순차 처리 방식을 집합(Set) 기반 일괄처리로 재설계 — 메모리 점유 및 속도 저하 해소</li>
           </ul>
         </div>
 
@@ -336,12 +485,12 @@ body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg-page); colo
       <div class="section-head"><h2>기술 스택</h2></div>
       <div class="skills-grid">
         <div class="sg-group">
-          <div class="sg-title">Backend</div>
+          <div class="sg-title">Backend &amp; Security</div>
           <div class="sg-items">
             <div class="sg-item"><span class="sg-name">Java 21 / Spring Boot</span><div class="sg-dots"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div></div></div>
-            <div class="sg-item"><span class="sg-name">Spring Batch</span><div class="sg-dots"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot"></div></div></div>
+            <div class="sg-item"><span class="sg-name">Spring Security / SSO 연동</span><div class="sg-dots"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot"></div></div></div>
+            <div class="sg-item"><span class="sg-name">Spring Batch / RESTful API</span><div class="sg-dots"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot"></div></div></div>
             <div class="sg-item"><span class="sg-name">MyBatis / iBatis</span><div class="sg-dots"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div></div></div>
-            <div class="sg-item"><span class="sg-name">RESTful API</span><div class="sg-dots"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot"></div></div></div>
           </div>
         </div>
         <div class="sg-group">
@@ -406,6 +555,266 @@ body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg-page); colo
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
+// ── 설정 ──────────────────────────────────────────────
+// 시크릿 키: 아래 값을 원하는 키로 변경하세요
+const SECRET_KEY = 'heajung2024!';
+
+// ── 인증 ──────────────────────────────────────────────
+function isAuthenticated() {
+  return sessionStorage.getItem('admin_auth') === 'ok';
+}
+
+function openAdminAuth() {
+  if (isAuthenticated()) {
+    openEditPanel();
+    return;
+  }
+  const m = document.getElementById('authModal');
+  m.style.display = 'flex';
+  setTimeout(() => document.getElementById('secretInput').focus(), 50);
+}
+
+function closeAuthModal() {
+  document.getElementById('authModal').style.display = 'none';
+  document.getElementById('secretInput').value = '';
+  document.getElementById('authError').textContent = '';
+}
+
+function verifySecret() {
+  const val = document.getElementById('secretInput').value;
+  if (val === SECRET_KEY) {
+    sessionStorage.setItem('admin_auth', 'ok');
+    closeAuthModal();
+    openEditPanel();
+  } else {
+    document.getElementById('authError').textContent = '❌ 키가 올바르지 않습니다';
+    document.getElementById('secretInput').value = '';
+    document.getElementById('secretInput').focus();
+  }
+}
+
+// ── 편집 패널 ──────────────────────────────────────────
+function openEditPanel() {
+  loadGhConfig();
+  renderProjEditList();
+  document.getElementById('editPanel').style.display = 'block';
+}
+
+function closeEditPanel() {
+  document.getElementById('editPanel').style.display = 'none';
+}
+
+// ── GitHub 설정 저장/로드 ──────────────────────────────
+function saveGhConfig() {
+  localStorage.setItem('gh_token', document.getElementById('ghToken').value);
+  localStorage.setItem('gh_repo', document.getElementById('ghRepo').value);
+  localStorage.setItem('gh_path', document.getElementById('ghPath').value);
+  showToast('✅ 설정 저장됨');
+}
+
+function loadGhConfig() {
+  document.getElementById('ghToken').value = localStorage.getItem('gh_token') || '';
+  document.getElementById('ghRepo').value = localStorage.getItem('gh_repo') || '';
+  document.getElementById('ghPath').value = localStorage.getItem('gh_path') || '';
+}
+
+// ── 프로젝트 데이터 파싱 (DOM → JS 객체) ─────────────
+function parseProjectsFromDOM() {
+  const items = document.querySelectorAll('.proj-list .proj-item');
+  return Array.from(items).map((el, idx) => ({
+    idx,
+    name: el.querySelector('.proj-name')?.textContent.trim() || '',
+    period: el.querySelector('.proj-period')?.textContent.trim() || '',
+    role: el.querySelector('.proj-role')?.textContent.replace('역할: ', '').trim() || '',
+    tech: el.querySelector('.proj-tech')?.textContent.trim() || '',
+    bullets: Array.from(el.querySelectorAll('.proj-bullets li')).map(li => li.innerHTML.trim()),
+    el
+  }));
+}
+
+// ── 프로젝트 목록 렌더 (편집 패널) ───────────────────
+function renderProjEditList() {
+  const list = document.getElementById('projEditList');
+  const projs = parseProjectsFromDOM();
+  list.innerHTML = projs.map(p => `
+    <div style="padding:.75rem 1rem;background:#0a0a0f;border:1px solid rgba(255,255,255,.07);border-radius:4px;margin-bottom:.5rem;cursor:pointer;transition:border-color .15s"
+      onmouseover="this.style.borderColor='rgba(124,111,255,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.07)'"
+      onclick="openEditProject(${p.idx})">
+      <div style="font-size:12.5px;color:#e8e8f0;font-weight:500">${p.name}</div>
+      <div style="font-size:11px;color:#555;margin-top:2px">${p.period}</div>
+    </div>
+  `).join('');
+}
+
+// ── **굵게** → <strong> 변환 ──────────────────────────
+function mdToHtml(text) {
+  return text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+}
+function htmlToMd(html) {
+  return html.replace(/<strong>(.*?)<\/strong>/g, '**$1**')
+             .replace(/<[^>]+>/g, '');
+}
+
+// ── 프로젝트 추가 모달 ────────────────────────────────
+let editingIdx = null;
+
+function openAddProject() {
+  editingIdx = null;
+  document.getElementById('projModalTitle').textContent = '새 프로젝트 추가';
+  document.getElementById('deleteProjectBtn').style.display = 'none';
+  ['pName','pPeriodStart','pPeriodEnd','pRole','pTech','pBullets'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('projModal').style.display = 'flex';
+}
+
+function openEditProject(idx) {
+  const projs = parseProjectsFromDOM();
+  const p = projs[idx];
+  editingIdx = idx;
+  document.getElementById('projModalTitle').textContent = '프로젝트 수정';
+  document.getElementById('deleteProjectBtn').style.display = 'block';
+  document.getElementById('pName').value = p.name;
+  const parts = p.period.split('—').map(s => s.trim());
+  document.getElementById('pPeriodStart').value = parts[0] || '';
+  document.getElementById('pPeriodEnd').value = parts[1] || '';
+  document.getElementById('pRole').value = p.role;
+  document.getElementById('pTech').value = p.tech;
+  document.getElementById('pBullets').value = p.bullets.map(b => htmlToMd(b)).join('\n');
+  document.getElementById('projModal').style.display = 'flex';
+  closeEditPanel();
+}
+
+function closeProjModal() {
+  document.getElementById('projModal').style.display = 'none';
+  openEditPanel();
+}
+
+// ── 프로젝트 저장 (DOM 직접 수정 후 GitHub 커밋) ──────
+function buildProjItemHTML(data) {
+  const bulletsHTML = data.bullets.map(b => `            <li>${mdToHtml(b)}</li>`).join('\n');
+  return `        <div class="proj-item">
+          <div class="proj-header">
+            <div class="proj-name">${data.name}</div>
+            <div class="proj-period">${data.period}</div>
+          </div>
+          <div class="proj-role">역할: ${data.role}</div>
+          <div class="proj-tech">${data.tech}</div>
+          <ul class="proj-bullets">
+${bulletsHTML}
+          </ul>
+        </div>`;
+}
+
+function saveProject() {
+  const name = document.getElementById('pName').value.trim();
+  const start = document.getElementById('pPeriodStart').value.trim();
+  const end = document.getElementById('pPeriodEnd').value.trim();
+  const role = document.getElementById('pRole').value.trim();
+  const tech = document.getElementById('pTech').value.trim();
+  const bulletsRaw = document.getElementById('pBullets').value.trim();
+
+  if (!name) { alert('프로젝트명을 입력하세요'); return; }
+
+  const bullets = bulletsRaw.split('\n').filter(l => l.trim());
+  const period = end ? `${start} — ${end}` : start;
+  const data = { name, period, role, tech, bullets };
+
+  const projList = document.querySelector('.proj-list');
+  const newEl = document.createElement('div');
+  newEl.className = 'proj-item';
+  newEl.innerHTML = buildProjItemHTML(data).replace('<div class="proj-item">', '').replace(/^[\s\S]*?<div class="proj-header"/, '<div class="proj-header"');
+
+  // 올바른 innerHTML 구성
+  const tmpDiv = document.createElement('div');
+  tmpDiv.innerHTML = buildProjItemHTML(data);
+  const newProjEl = tmpDiv.querySelector('.proj-item');
+
+  if (editingIdx !== null) {
+    const projs = parseProjectsFromDOM();
+    projs[editingIdx].el.replaceWith(newProjEl);
+  } else {
+    projList.insertBefore(newProjEl, projList.firstChild);
+  }
+
+  closeProjModal();
+  commitToGitHub();
+}
+
+function deleteProject() {
+  if (!confirm('이 프로젝트를 삭제할까요?')) return;
+  if (editingIdx !== null) {
+    const projs = parseProjectsFromDOM();
+    projs[editingIdx].el.remove();
+  }
+  closeProjModal();
+  commitToGitHub();
+}
+
+// ── GitHub API 커밋 ────────────────────────────────────
+async function commitToGitHub() {
+  const token = localStorage.getItem('gh_token');
+  const repo  = localStorage.getItem('gh_repo');
+  const path  = localStorage.getItem('gh_path');
+
+  if (!token || !repo || !path) {
+    showToast('⚠️ GitHub 설정을 먼저 입력하세요', 3000);
+    return;
+  }
+
+  showToast('⏳ GitHub에 저장 중...');
+
+  try {
+    // 현재 파일 SHA 가져오기
+    const infoRes = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
+      headers: { Authorization: `token ${token}`, Accept: 'application/vnd.github.v3+json' }
+    });
+    const info = await infoRes.json();
+    if (!info.sha) throw new Error('파일 SHA를 가져올 수 없습니다: ' + JSON.stringify(info));
+
+    // 현재 HTML 직렬화
+    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const encoded = btoa(unescape(encodeURIComponent(html)));
+
+    // 커밋
+    const commitRes = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
+      method: 'PUT',
+      headers: { Authorization: `token ${token}`, Accept: 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: `[career] 프로젝트 정보 업데이트 (${new Date().toLocaleDateString('ko-KR')})`,
+        content: encoded,
+        sha: info.sha
+      })
+    });
+
+    if (commitRes.ok) {
+      showToast('✅ GitHub에 저장 완료! 잠시 후 반영됩니다', 3500);
+    } else {
+      const err = await commitRes.json();
+      throw new Error(err.message);
+    }
+  } catch (e) {
+    showToast('❌ 저장 실패: ' + e.message, 4000);
+    console.error(e);
+  }
+}
+
+// ── 토스트 ─────────────────────────────────────────────
+function showToast(msg, duration = 2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.style.display = 'none', duration);
+}
+
+// ── 초기화: 관리자 버튼 노출 ──────────────────────────
+// 항상 노출 (시크릿 키로 인증)
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('adminBtn').style.display = 'flex';
+});
+</script>
+<script>
 function downloadPDF() {
   const btn = document.getElementById('pdfBtn');
   const bar = document.querySelector('.print-bar');
@@ -448,5 +857,5 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e =
   if (!localStorage.getItem('career-theme')) applyTheme(e.matches);
 });
 </script>
-</body>
-</html>
+
+<div id="synofoto-browser-extension-loaded"></div><div id="synofoto-browser-extension-loaded"></div><div syno-id="autofill-icon"></div><div syno-id="autofill-dropdown"></div><div id="synofoto-browser-extension-loaded"></div><div syno-id="autofill-icon"></div><div syno-id="autofill-dropdown"></div></body></html>

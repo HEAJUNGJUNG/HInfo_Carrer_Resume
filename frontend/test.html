@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test</title>
+  <style>
+    body {
+      background: #050508;
+      color: #f0f2f8;
+      font-family: 'Courier New', monospace;
+      padding: 2rem;
+      margin: 0;
+    }
+    h1 { color: #00f0ff; }
+    .success { color: #4fffb0; }
+    .error { color: #ff4444; }
+    .info { color: #3a7afe; }
+    pre { background: #12141d; padding: 1rem; border-radius: 8px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>🧪 포트폴리오 CMS 테스트</h1>
+  
+  <h2 class="info">✓ 서버 상태</h2>
+  <div id="status"></div>
+  
+  <h2 class="info">✓ 데이터 확인</h2>
+  <pre id="data"></pre>
+
+  <h2 class="info">✓ 액션</h2>
+  <button onclick="location.href='/'">메인 페이지 이동</button>
+
+  <script>
+    async function checkServers() {
+      const status = document.getElementById('status');
+      
+      // 백엔드 체크
+      try {
+        const res = await fetch('http://localhost:8000/api/resume');
+        const data = await res.json();
+        status.innerHTML += `<p class="success">✅ 백엔드 (8000): 정상</p>`;
+        status.innerHTML += `<p>개인정보: ${data.personal?.name} (${data.personal?.title})</p>`;
+        status.innerHTML += `<p>프로젝트 수: ${data.projects?.length || 0}</p>`;
+        
+        // 전체 데이터 표시
+        document.getElementById('data').textContent = JSON.stringify(data, null, 2).substring(0, 500) + '...';
+      } catch (e) {
+        status.innerHTML += `<p class="error">❌ 백엔드 연결 실패: ${e.message}</p>`;
+      }
+      
+      // 프론트엔드 체크
+      try {
+        const res = await fetch('./js/app.js');
+        status.innerHTML += `<p class="success">✅ 프론트엔드 (3000): 정상</p>`;
+      } catch (e) {
+        status.innerHTML += `<p class="error">❌ 프론트엔드 파일 로드 실패</p>`;
+      }
+    }
+    
+    checkServers();
+  </script>
+</body>
+</html>

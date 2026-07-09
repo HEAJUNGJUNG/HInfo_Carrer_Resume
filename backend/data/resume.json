@@ -1,0 +1,147 @@
+{
+  "personal": {
+    "name": "정혜정",
+    "title": "Backend Security Architect",
+    "subtitle": "Full-Stack Developer · 5+ Years in Enterprise/Defense Systems",
+    "status": "System: Online & Actively Seeking Opportunities",
+    "bio": "현대/기아 자동차 및 방산 도메인에서 대규모 엔터프라이즈 시스템을 주도해 온 백엔드 엔지니어입니다. 특히 멀티테넌트(Multi-tenant) 완벽 데이터 격리, SSO 기반 2-Layer 인가 제어, 그리고 패킷 위변조를 방어하는 Zero Trust 기반 API 보안 아키텍처 설계에 특화되어 있습니다.",
+    "email": "heajung97@naver.com",
+    "phone": "010-3887-2754"
+  },
+  "techBadges": [
+    "Zero Trust Security",
+    "Multi-tenant Architecture",
+    "Data Encryption",
+    "Java 21 / Spring Boot",
+    "High Availability"
+  ],
+  "careerSummary": {
+    "company": "(주)에이치앤웍스 · Hops(SM팀)",
+    "role": "책임 / 백엔드·보안 아키텍처 개선 및 풀스택 개발",
+    "period": "2022.01 — 현재 (4년 6개월)",
+    "description": "현대/기아 자동차 및 방산 도메인의 B2B 엔터프라이즈 시스템(포탈, 인트라넷, 데이터 파이프라인)의 End-to-End 개발 및 운영을 전담하고 있습니다. Java 21 및 Spring Boot 기반의 백엔드 비즈니스 로직 설계부터, Nginx 로드밸런싱 최적화, 대용량 Batch 처리, 그리고 모의해킹 대응을 통한 서버 사이드 인가(Authorization) 구조 개편 등 인프라와 보안 영역 전반을 주도합니다."
+  },
+  "projects": [
+    {
+      "id": "1",
+      "name": "기아 군수 원가관리 시스템 개발·운영",
+      "period": "2026.02 — 2027.02",
+      "role": "보안 아키텍처 개선 및 운영 개발",
+      "bullets": [
+        "[서버 사이드 인가 아키텍처 개편] 클라이언트 패킷 데이터 기반의 권한 체크 로직을 폐기하고, 세션(Session)에 담긴 검증된 서버 데이터를 기준으로 권한을 최종 체크하도록 변경하여 UI 조작을 통한 인가 우회 및 DB 임의 조작 원천 차단.",
+        "[오픈소스 컴플라이언스] Black Duck 코드 진단 결과 도출된 어플리케이션 취약점을 직접 분석, 핵심 라이브러리 버전 업그레이드 및 운영 서버 무중단 배포 검증."
+      ],
+      "tech": [
+        "Spring Security",
+        "Session Management"
+      ]
+    },
+    {
+      "id": "2",
+      "name": "기아 방산보안포탈 시스템 개발·운영",
+      "period": "2025.11 — 2026.12",
+      "role": "방산 자산 관리 멀티테넌트 아키텍처 및 풀스택 개발",
+      "bullets": [
+        "[멀티테넌트 데이터 격리] 사용자 소속 및 역할에 따라 DB 접근(Row-level)이 엄격히 통제되도록 멀티테넌트 기반 데이터 격리망 구축.",
+        "[코드리스 동적 인가] 소스 배포 없이 Admin 화면에서 메타데이터 기반으로 즉시 테넌트/사용자별 권한 조합 및 통제가 가능한 접근 제어 인프라 완성.",
+        "[개인정보 패킷 암호화] 모의해킹 취약점 대응으로 통신 구간 내 공개키(Public Key) 기반 패킷 암호화 도입 및 프론트엔드 데이터 마스킹 강제 적용."
+      ],
+      "tech": [
+        "Multi-tenant",
+        "RBAC/ABAC",
+        "Data Encryption"
+      ]
+    },
+    {
+      "id": "3",
+      "name": "기아 군수 협력사포탈 시스템 운영",
+      "period": "2026.01 — 진행중",
+      "role": "보안 취약점 점검 및 아키텍처 개선, 고가용성 서버 운영",
+      "bullets": [
+        "[Zero Trust 기반 권한 통제] 클라이언트 요청을 신뢰하지 않고 DB 트랜잭션 진입 직전 서버 단에서 실제 권한을 최종 검증하는 구조로 개편하여 세션 하이재킹 및 권한 우회 차단.",
+        "[SSO 2-Layer 권한 분리] 전사 표준 SSO 연동 로그인 및 OncePerRequestFilter를 활용한 API 접근 통제 아키텍처 안정적 운영.",
+        "[트래픽 및 보안 라우팅 최적화] Nginx server.conf 튜닝으로 트래픽 균등 분산, 내부 대시보드 필수 경로 화이트리스트(Location 블록) 재설정으로 시스템 가용성 확보."
+      ],
+      "tech": [
+        "Zero Trust",
+        "SSO Integrations",
+        "Nginx"
+      ]
+    },
+    {
+      "id": "4",
+      "name": "현대 상용 시작차 / 전자 부품 시스템 개발",
+      "period": "2024.07 — 2025.03",
+      "role": "대량 데이터 파이프라인 성능 튜닝 및 메타데이터 분리",
+      "bullets": [
+        "[대규모 데이터 처리 속도 80% 향상] 대량 BOM 조회 로직 내 불필요한 Cursor 및 Full Scan을 제거하는 쿼리 튜닝으로 응답시간을 5분에서 1분 미만으로 단축.",
+        "[동적 메타데이터 분리] 비즈니스 로직 내 하드코딩 값을 DB 기반 공통 규칙 테이블로 분리, 운영비용 절감 및 정책 기반 접근 제어의 토대 마련.",
+        "[비동기 일괄 처리 최적화] 순차 처리 방식을 집합(Set) 기반 및 iBatis Chunk 처리로 전환하여 메모리 점유 해소 및 Oracle 조회 비용 75% 절감."
+      ],
+      "tech": [
+        "Oracle Tuning",
+        "Spring Batch",
+        "ETL"
+      ]
+    }
+  ],
+  "skills": {
+    "backend": [
+      "Java 21",
+      "Spring Boot / Spring MVC",
+      "Spring Security",
+      "SSO / Authorization",
+      "Spring Batch",
+      "RESTful API",
+      "MyBatis / iBatis"
+    ],
+    "database": [
+      "Oracle / PL/SQL",
+      "MySQL",
+      "PostgreSQL",
+      "Linux",
+      "Nginx Load Balancing",
+      "SonarQube / Black Duck",
+      "Git / SVN"
+    ],
+    "frontend": [
+      "Thymeleaf",
+      "JavaScript (ES6+)",
+      "agGrid / tuiGrid",
+      "jQuery / Ajax"
+    ]
+  },
+  "certifications": [
+    {
+      "name": "한국방송통신대학교 컴퓨터과학과 학사",
+      "date": "2026.02 졸업"
+    },
+    {
+      "name": "SQL개발자(SQLD) 자격",
+      "date": "2025.11 취득"
+    },
+    {
+      "name": "정보처리기사",
+      "date": "2023.06 취득"
+    },
+    {
+      "name": "정보처리산업기사",
+      "date": "2021.09 취득"
+    },
+    {
+      "name": "컴퓨터활용능력 1급",
+      "date": "2019.02 취득"
+    }
+  ],
+  "theme": {
+    "bgBase": "#050508",
+    "bgSurface": "#0a0b10",
+    "bgCard": "#12141d",
+    "textMain": "#f0f2f8",
+    "textMuted": "#9aa0b8",
+    "textFaint": "#565d79",
+    "cyanAccent": "#00f0ff",
+    "greenAccent": "#4fffb0",
+    "blueAccent": "#3a7afe"
+  }
+}
