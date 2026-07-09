@@ -24,6 +24,23 @@
   "careerStatement": {
     "title": "경력기술서",
     "overview": "5년 이상의 엔터프라이즈급 백엔드 개발 경험으로 보안과 거버넌스를 최우선으로 하는 견고한 시스템을 설계하고 운영해왔습니다.",
+    "sections": [
+      {
+        "id": "1",
+        "title": "전문 분야",
+        "content": "• Zero Trust 기반 보안 아키텍처 설계\n• 멀티테넌트 시스템의 완벽한 데이터 격리\n• SSO 및 2-Layer 인가 제어 시스템\n• 대규모 데이터 처리 및 성능 최적화\n• Spring Boot 기반 엔터프라이즈 애플리케이션 개발"
+      },
+      {
+        "id": "2",
+        "title": "핵심 성과",
+        "content": "• 패킷 위변조 방어 시스템 구축으로 보안 위험 원천 차단\n• 대용량 데이터 쿼리 튜닝으로 응답 속도 80% 향상\n• 모의해킹 대응으로 서버 사이드 인가 아키텍처 개편 완료\n• 멀티테넌트 기반 동적 인가 시스템 구축으로 배포 없이 권한 통제 가능"
+      },
+      {
+        "id": "3",
+        "title": "기술 경험",
+        "content": "개발: Java 21, Spring Boot, Spring Security, MyBatis\n인프라: Nginx, Linux, Oracle, MySQL, PostgreSQL\n도구: Git, SonarQube, Black Duck, Jira"
+      }
+    ],
     "summary": "지난 5년간 국가 방위산업 및 글로벌 완성차 대기업의 엔터프라이즈 시스템을 주도하며, 대규모 트래픽 환경에서의 고가용성 아키텍처 설계와 데이터 보안 거버넌스 구축에 집중해 왔습니다.\n\n특히 사용자 소속 및 역할에 따른 멀티테넌트(Multi-tenant) 완벽 데이터 격리, 전사 SSO 기반 2-Layer 인가(Authorization) 제어, 그리고 패킷 위변조를 방어하는 Zero Trust 기반 API 보안에 특화되어 있습니다.\n\n단순한 기능 구현을 넘어, 관리자 화면에서 즉시 통제 가능한 코드리스(Code-less) 동적 권한 체계를 구축하고 쿼리 튜닝으로 대용량 데이터 처리 속도를 80% 이상 개선하는 등, B2B 엔터프라이즈 플랫폼이 요구하는 수준 높은 신뢰성과 확장성을 추구해 왔습니다.",
     "employment": [
       {
@@ -189,23 +206,6 @@
           "차량 제어기 로컬 게이트 등록 관리 시스템 개발",
           "네트워크 통합개발 지원 인프라 개선"
         ]
-      }
-    ],
-    "sections": [
-      {
-        "id": "1",
-        "title": "전문 분야",
-        "content": "• Zero Trust 기반 보안 아키텍처 설계\n• 멀티테넌트 시스템의 완벽한 데이터 격리\n• SSO 및 2-Layer 인가 제어 시스템\n• 대규모 데이터 처리 및 성능 최적화\n• Spring Boot 기반 엔터프라이즈 애플리케이션 개발"
-      },
-      {
-        "id": "2",
-        "title": "핵심 성과",
-        "content": "• 패킷 위변조 방어 시스템 구축으로 보안 위험 원천 차단\n• 대용량 데이터 쿼리 튜닝으로 응답 속도 80% 향상\n• 모의해킹 대응으로 서버 사이드 인가 아키텍처 개편 완료\n• 멀티테넌트 기반 동적 인가 시스템 구축으로 배포 없이 권한 통제 가능"
-      },
-      {
-        "id": "3",
-        "title": "기술 경험",
-        "content": "개발: Java 21, Spring Boot, Spring Security, MyBatis\n인프라: Nginx, Linux, Oracle, MySQL, PostgreSQL\n도구: Git, SonarQube, Black Duck, Jira"
       }
     ]
   },
